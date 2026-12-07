@@ -41,15 +41,13 @@ The installers are not code-signed yet, so your system will warn you:
 
 - **Windows:** SmartScreen says "Windows protected your PC". Choose "More info", then
   "Run anyway".
-- **macOS:** Gatekeeper stops the app. Open System Settings, Privacy & Security, and
-  choose "Open Anyway".
+- **macOS:** there is no installer yet. Build it from source (below).
 - **Linux:** the `.deb` installs `tor` as a dependency.
 
 Check the download against `SHA256SUMS` from the same release:
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing          # Linux
-shasum -a 256 -c SHA256SUMS --ignore-missing      # macOS
 certutil -hashfile Hermes-windows-x64-setup.exe SHA256   # Windows, compare by eye
 ```
 
@@ -88,6 +86,6 @@ download page, which is itself published as an onion site with Hermes.
 Hermes is free software under the GNU General Public License, version 3 or any later
 version. See [LICENSE](LICENSE).
 
-The Windows and macOS installers include tor from the Tor Expert Bundle, which The Tor
+The Windows installer includes tor from the Tor Expert Bundle, which The Tor
 Project distributes under a BSD license (`gui/licenses/tor.txt`). The bundled fonts are
 IBM Plex Sans and IBM Plex Mono, under the SIL Open Font License.

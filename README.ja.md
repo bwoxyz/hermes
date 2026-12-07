@@ -39,15 +39,13 @@ Hermes が隠すのは、サイトをどこから配信しているかです。�
 
 - **Windows：** SmartScreen が「Windows によって PC が保護されました」と表示します。
   「詳細情報」から「実行」を選びます。
-- **macOS：** Gatekeeper が開くのを止めます。「システム設定」の「プライバシーと
-  セキュリティ」で「このまま開く」を選びます。
+- **macOS：** インストーラはまだありません。下の「ソースからビルドする」の手順で作ってください。
 - **Linux：** `.deb` は、依存として `tor` を一緒に入れます。
 
 ダウンロードしたものは、同じリリースの `SHA256SUMS` と照らし合わせてください。
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing          # Linux
-shasum -a 256 -c SHA256SUMS --ignore-missing      # macOS
 certutil -hashfile Hermes-windows-x64-setup.exe SHA256   # Windows（目で見比べる）
 ```
 
@@ -86,6 +84,6 @@ cargo build --release -p hermes-gui    # デスクトップアプリ
 Hermes は GNU General Public License バージョン 3（またはそれ以降のバージョン）の
 フリーソフトウェアです。全文は [LICENSE](LICENSE) にあります。
 
-Windows 版と macOS 版のインストーラには、Tor Expert Bundle の tor が入っています。
+Windows 版のインストーラには、Tor Expert Bundle の tor が入っています。
 tor は The Tor Project が BSD ライセンスで配布しているものです（`gui/licenses/tor.txt`）。
 同梱のフォントは IBM Plex Sans と IBM Plex Mono で、SIL Open Font License です。

@@ -7,6 +7,10 @@
 # build provenance for each, and uploads them.
 #
 # Actions are pinned by commit; the comment beside each says which release that was.
+#
+# There is no macOS installer for now: the hosted macOS runners never picked up the
+# jobs. The macOS code paths stay, and scripts/fetch-tor.sh still knows the macOS
+# bundles, so adding the two matrix entries back is all it takes.
 name: release
 
 on:
@@ -44,7 +48,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        platform: [windows-x86_64, macos-aarch64, macos-x86_64]
+        platform: [windows-x86_64]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -69,18 +73,6 @@ jobs:
             bundles: nsis
             built: nsis/*-setup.exe
             asset: Hermes-windows-x64-setup.exe
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            tor: macos-aarch64
-            bundles: dmg
-            built: dmg/*.dmg
-            asset: Hermes-macos-arm64.dmg
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            tor: macos-x86_64
-            bundles: dmg
-            built: dmg/*.dmg
-            asset: Hermes-macos-x64.dmg
           - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             tor: ''
