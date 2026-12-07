@@ -99,6 +99,12 @@ pub async fn publish(cli: &Cli, tor_bin: &Path, proxy: Option<&str>, tcp: bool) 
 	let home = open_home(cli)?;
 	let host = home.hostname()?;
 	let upstream = proxy.map(Upstream::parse).transpose()?;
+	/* before the passphrase is asked for, not after */
+	if upstream.is_none() && !home.bundle().exists() {
+		return Err(Error::bad(
+			"no site is staged; run `hermes build <site>` first",
+		));
+	}
 	let tor_bin = tor::locate(Some(tor_bin))
 		.ok_or_else(|| Error::Tor(format!("no tor binary at {}", tor_bin.display())))?;
 	if let Some(up) = &upstream {
