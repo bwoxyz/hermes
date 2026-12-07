@@ -1,0 +1,175 @@
+# Builds the installers when a tag like v0.1.0 is pushed and attaches them to a
+# draft release. Nothing is public until someone reviews the draft and publishes it.
+#
+# The jobs that compile code (and so run build scripts from crates.io) only ever hold a
+# read-only token. The one job that can write to the release runs no project or
+# third-party code: it takes the finished installers, checksums them, records a signed
+# build provenance for each, and uploads them.
+#
+# Actions are pinned by commit; the comment beside each says which release that was.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  # Tor Browser release whose expert bundle is shipped
+  TOR_BUNDLE_VERSION: '16.0.3'
+  TAURI_CLI_VERSION: '2.13.0'
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - name: Tag matches the version in the sources
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$want\"$" Cargo.toml
+          grep -q "^version = \"$want\"$" gui/Cargo.toml
+          grep -q "\"version\": \"$want\"" gui/tauri.conf.json
+      - run: cargo test --locked
+
+  tor:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        platform: [windows-x86_64, macos-aarch64, macos-x86_64]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: scripts/fetch-tor.sh ${{ matrix.platform }} out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tor-${{ matrix.platform }}
+          path: out/tor.tar.gz
+          if-no-files-found: error
+
+  build:
+    needs: [check, tor]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            tor: windows-x86_64
+            bundles: nsis
+            built: nsis/*-setup.exe
+            asset: Hermes-windows-x64-setup.exe
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            tor: macos-aarch64
+            bundles: dmg
+            built: dmg/*.dmg
+            asset: Hermes-macos-arm64.dmg
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            tor: macos-x86_64
+            bundles: dmg
+            built: dmg/*.dmg
+            asset: Hermes-macos-x64.dmg
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            tor: ''
+            bundles: deb
+            built: deb/*.deb
+            asset: Hermes-linux-x64.deb
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev \
+            libayatana-appindicator3-dev libxdo-dev libssl-dev patchelf
+      - name: Install the Tauri command-line tool
+        run: cargo install tauri-cli --version "=$TAURI_CLI_VERSION" --locked
+      - name: Get the verified tor
+        if: matrix.tor != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: tor-${{ matrix.tor }}
+          path: tor-download
+      - name: Unpack tor into the app
+        if: matrix.tor != ''
+        run: scripts/unpack-tor.sh tor-download/tor.tar.gz
+      - name: Build the installer
+        working-directory: gui
+        run: |
+          extra=()
+          if [ -n "${{ matrix.tor }}" ]; then extra=(--config tauri.bundle.json); fi
+          cargo tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} \
+            "${extra[@]}" -- --locked
+      - name: Name it for the release
+        run: |
+          mkdir installer
+          cp target/${{ matrix.target }}/release/bundle/${{ matrix.built }} \
+            "installer/${{ matrix.asset }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: installer-${{ matrix.asset }}
+          path: installer/${{ matrix.asset }}
+          if-no-files-found: error
+
+  draft:
+    needs: [check, tor]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+              --title "Hermes $GITHUB_REF_NAME" --generate-notes
+
+  # Runs only when every installer was built, so SHA256SUMS always covers the full set.
+  publish:
+    needs: [draft, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: assets
+      - name: Checksums
+        run: (cd assets && sha256sum Hermes-* > SHA256SUMS && cat SHA256SUMS)
+      - name: Record where each installer was built
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: assets/Hermes-*
+      - name: Attach them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "$GITHUB_REF_NAME" assets/Hermes-* assets/SHA256SUMS --clobber

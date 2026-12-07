@@ -1,0 +1,57 @@
+[package]
+name = "hermes"
+version = "1.0.0"
+edition = "2024"
+description = "Publish a static website as a Tor onion service"
+
+[dependencies]
+argon2 = "0.6.0"
+blake3 = "1.8.9"
+bytes = "1.12.2"
+chacha20poly1305 = "0.10.1"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+curve25519-dalek = "4.1.3"
+ed25519-dalek = { version = "2.2.0", features = ["zeroize"] }
+getrandom = "0.4.3"
+http-body-util = "0.1.5"
+hyper = { version = "1.13.0", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1.21", features = ["tokio"] }
+postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
+rpassword = "7.5.5"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha3 = "0.12.0"
+tokio = { version = "1.54.1", features = [
+	"rt-multi-thread",
+	"net",
+	"process",
+	"io-util",
+	"time",
+	"signal",
+	"macros",
+	"sync",
+] }
+zeroize = "1.9.2"
+
+[dev-dependencies]
+ed25519-dalek = { version = "2.2.0", features = ["hazmat", "digest"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+cognitive_complexity = "warn"
+
+[workspace]
+members = [".", "gui"]
+default-members = ["."]
+
+# argon2 at its real cost is far too slow unoptimised
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+panic = "abort"

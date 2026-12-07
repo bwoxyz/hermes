@@ -1,0 +1,470 @@
+/* The right-hand pane: tabs, the views behind them, and the action bar. */
+
+.pane {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+}
+
+/* rows are named outright: a hidden tab row must not let the views slide up into it */
+.tabs {
+  grid-row: 1;
+  display: flex;
+  gap: 6px;
+  padding: 14px 36px 0;
+}
+
+.tab {
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px var(--sans);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab[aria-current='true'] {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.views {
+  grid-row: 2;
+  min-height: 0;
+  padding: 6px 40px 32px 36px;
+  overflow: auto;
+}
+
+.views > section {
+  max-width: 640px;
+}
+
+h1 {
+  margin: 0;
+  font: 600 26px/1.35 var(--sans);
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.home {
+  padding-top: 22px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.stat span {
+  display: block;
+}
+
+.num {
+  font: 600 20px/1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.cap {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.activity {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity li {
+  display: grid;
+  grid-template-columns: 8px 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.activity li::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.activity li[data-kind='online']::before {
+  background: var(--sprout);
+}
+
+.activity li[data-kind='error']::before {
+  background: var(--danger);
+}
+
+.activity li[data-kind='site']::before {
+  background: var(--flesh);
+}
+
+.activity span {
+  overflow-wrap: anywhere;
+}
+
+.activity time {
+  color: var(--muted);
+  font: 400 12px var(--mono);
+}
+
+#activity-empty {
+  margin-top: 8px;
+}
+
+/* the lock sits in the middle of the pane, with nothing else to look at */
+.lock {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  max-width: none !important;
+}
+
+.lock form {
+  display: grid;
+  gap: 14px;
+  width: 300px;
+  margin-bottom: 60px;
+}
+
+.lock .lead {
+  margin-top: -8px;
+}
+
+#view-lock input {
+  max-width: none;
+  height: 40px;
+  margin: 4px 0 0;
+}
+
+.lock .error {
+  margin: 0;
+}
+
+.lock details {
+  margin-top: 10px;
+}
+
+.lock details label {
+  margin-top: 12px;
+}
+
+.lock details .btn {
+  margin-top: 12px;
+}
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--rail);
+  border: 1px solid var(--line);
+}
+
+.seg label {
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.seg input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seg label:has(input:checked) {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.seg label:has(input:focus-visible) {
+  outline: 2px solid color-mix(in srgb, var(--core) 60%, transparent);
+  outline-offset: 1px;
+}
+
+.seg + div .lead,
+#folder-body .lead {
+  margin-top: 14px;
+  color: var(--text);
+}
+
+.log {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  height: 100%;
+  max-width: none !important;
+  padding-top: 18px;
+}
+
+.log .seg {
+  justify-self: start;
+}
+
+.log pre {
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+}
+
+.log .actions {
+  align-items: center;
+  margin: 0;
+}
+
+.settings {
+  padding-top: 4px;
+}
+
+.settings > section {
+  padding-bottom: 22px;
+}
+
+.settings > section + section {
+  border-top: 1px solid var(--line);
+}
+
+.bar {
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px 12px 36px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.bar-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-text.warn {
+  color: var(--warn);
+  white-space: normal;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  max-width: min(520px, calc(100vw - 48px));
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.25);
+}
+
+.block {
+  max-width: 640px;
+  padding: 22px 0 24px;
+}
+
+.block + .block {
+  border-top: 1px solid var(--line);
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--muted);
+  font: 500 11px/1 var(--mono);
+}
+
+.block.done .badge {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0;
+}
+
+/* a drawn tick: a glyph would depend on which fonts the system has */
+.block.done .badge::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 4.5px;
+  width: 9px;
+  height: 5px;
+  border-left: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: rotate(-45deg);
+}
+
+h2 {
+  margin: 0;
+  font: 600 15px/1.4 var(--sans);
+}
+
+.body {
+  margin-top: 12px;
+  padding-left: 30px;
+}
+
+.block.idle .block-head {
+  opacity: 0.45;
+}
+
+.block.idle .body {
+  display: none;
+}
+
+body[data-mode='main'] .block {
+  padding-top: 20px;
+  border-top: 0;
+}
+
+body[data-mode='main'] .block-head {
+  display: none;
+}
+
+body[data-mode='main'] .body {
+  margin-top: 0;
+  padding-left: 0;
+}
+
+.access {
+  padding-top: 22px;
+}
+
+.access > section {
+  margin-top: 22px;
+  padding-bottom: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.access .hint + .hint {
+  margin-top: 6px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.row input:not([type='checkbox'], [type='radio']) {
+  flex: 1 1 220px;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.access .result {
+  margin-top: 12px;
+}
+
+.invites {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invites:empty {
+  display: none;
+}
+
+.invites li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.invites span {
+  overflow-wrap: anywhere;
+}
+
+.fresh,
+.pending {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.fresh > p:first-child {
+  font-weight: 600;
+}
+
+.fresh .key {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.fresh .hint {
+  margin-top: 12px;
+}
+
+.pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-color: var(--warn-line);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.pending .btn {
+  flex: none;
+}
+
+.activity li[data-kind='access']::before {
+  background: var(--inner-skin);
+}

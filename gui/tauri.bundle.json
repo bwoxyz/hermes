@@ -1,0 +1,8 @@
+{
+  "bundle": {
+    "resources": {
+      "tor-bundle/": "tor/",
+      "licenses/tor.txt": "tor/LICENSE"
+    }
+  }
+}

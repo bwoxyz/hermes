@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hermes</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="views.css" />
+    <link rel="stylesheet" href="controls.css" />
+  </head>
+  <body>
+    <main class="app">
+      <aside class="rail" id="site" data-keys="0" data-bundle="0" data-tor="0" data-phase="stopped">
+        <header class="brand">
+          <span class="word">Hermes</span>
+          <span class="ver" id="version"></span>
+        </header>
+
+        <svg class="bulb" viewBox="0 58 264 194" role="img" aria-labelledby="bulb-title">
+          <title id="bulb-title">サイトの状態</title>
+          <g transform="translate(-14 0)">
+            <g class="sprout">
+              <path d="M100 76C92 58 80 48 66 40C72 56 84 68 100 76Z" />
+              <path d="M100 76C104 52 116 30 134 14C130 38 118 60 100 76Z" />
+            </g>
+            <path
+              class="layer l4"
+              d="M100 72C100 104 172 114 172 172C172 216 140 244 100 244C60 244 28 216 28 172C28 114 100 104 100 72Z"
+            />
+            <path
+              class="layer l3"
+              transform="translate(100 244) scale(0.78) translate(-100 -244)"
+              d="M100 72C100 104 172 114 172 172C172 216 140 244 100 244C60 244 28 216 28 172C28 114 100 104 100 72Z"
+            />
+            <path
+              class="ring"
+              id="ring"
+              pathLength="100"
+              stroke-dasharray="100"
+              stroke-dashoffset="100"
+              transform="translate(100 244) scale(0.78) translate(-100 -244)"
+              d="M100 72C100 104 172 114 172 172C172 216 140 244 100 244C60 244 28 216 28 172C28 114 100 104 100 72Z"
+            />
+            <path
+              class="layer l2"
+              transform="translate(100 244) scale(0.56) translate(-100 -244)"
+              d="M100 72C100 104 172 114 172 172C172 216 140 244 100 244C60 244 28 216 28 172C28 114 100 104 100 72Z"
+            />
+            <path
+              class="layer l1"
+              transform="translate(100 244) scale(0.34) translate(-100 -244)"
+              d="M100 72C100 104 172 114 172 172C172 216 140 244 100 244C60 244 28 216 28 172C28 114 100 104 100 72Z"
+            />
+          </g>
+          <g class="callouts" aria-hidden="true">
+            <path d="M118.5 128H176M113.5 160H176M107 192H176M98 222H176" />
+            <circle cx="118.5" cy="128" r="2" />
+            <circle cx="113.5" cy="160" r="2" />
+            <circle cx="107" cy="192" r="2" />
+            <circle cx="98" cy="222" r="2" />
+          </g>
+          <g class="labels">
+            <text x="182" y="125" class="name">公開</text>
+            <text x="182" y="139" class="val" id="v-live"></text>
+            <text x="182" y="157" class="name">Tor</text>
+            <text x="182" y="171" class="val" id="v-tor"></text>
+            <text x="182" y="189" class="name">サイト</text>
+            <text x="182" y="203" class="val" id="v-site"></text>
+            <text x="182" y="219" class="name">鍵</text>
+            <text x="182" y="233" class="val" id="v-keys"></text>
+          </g>
+        </svg>
+
+        <p class="state" id="state" aria-live="polite"></p>
+
+        <div class="address" id="address" hidden>
+          <code id="address-text"></code>
+          <div class="actions">
+            <button class="btn small" id="copy" type="button">コピー</button>
+            <button class="btn small" id="show-qr" type="button">QR コード</button>
+          </div>
+        </div>
+
+        <footer class="rail-foot">
+          <p class="hint" id="closing-note" hidden>ウィンドウを閉じると、公開も止まります。</p>
+          <button class="btn small" id="lock" type="button" hidden>ロックする</button>
+        </footer>
+      </aside>
+
+      <div class="pane">
+        <nav class="tabs" id="tabs" aria-label="画面の切り替え" hidden>
+          <button class="tab" data-tab="home" type="button">ホーム</button>
+          <button class="tab" data-tab="site" type="button">サイト</button>
+          <button class="tab" data-tab="access" type="button">アクセス制限</button>
+          <button class="tab" data-tab="log" type="button">ログ</button>
+          <button class="tab" data-tab="settings" type="button">設定</button>
+        </nav>
+
+        <div class="views">
+          <section class="lock" id="view-lock" hidden>
+            <form id="unlock-form">
+              <h1>ロックを解除</h1>
+              <p class="lead">鍵は暗号化して保存されています。</p>
+              <input
+                id="unlock-pass"
+                type="password"
+                autocomplete="current-password"
+                placeholder="パスフレーズ"
+                aria-label="パスフレーズ"
+              />
+              <button class="btn primary big" type="submit">ロックを解除</button>
+              <p class="hint" id="lock-live" hidden>
+                サイトは公開されたままです。ロック中も止まりません。
+              </p>
+              <p class="error" id="lock-error" role="alert"></p>
+
+              <details id="forgot">
+                <summary>パスフレーズを忘れた場合</summary>
+                <p class="hint">
+                  パスフレーズなしで鍵を開く方法はありません。初期化すると、このパソコンにある鍵、取り込んだサイト、設定をすべて消去して、最初からやり直せます。バックアップとそのパスフレーズがなければ、現在のアドレスは二度と使えません。
+                </p>
+                <label for="reset-word" id="reset-label"></label>
+                <input
+                  id="reset-word"
+                  class="mono"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                />
+                <button class="btn danger" id="reset" type="button">初期化する</button>
+              </details>
+            </form>
+          </section>
+
+          <section class="home" id="view-home" hidden>
+            <h1 id="home-title"></h1>
+            <p class="lead" id="home-lead"></p>
+            <p class="error" id="home-error" role="alert"></p>
+
+            <div class="stats">
+              <div class="stat">
+                <span class="num" id="stat-hits"></span>
+                <span class="cap">リクエスト数</span>
+              </div>
+              <div class="stat">
+                <span class="num" id="stat-uptime"></span>
+                <span class="cap">稼働時間</span>
+              </div>
+              <div class="stat">
+                <span class="num" id="stat-files"></span>
+                <span class="cap">ファイル</span>
+              </div>
+              <div class="stat">
+                <span class="num" id="stat-seq"></span>
+                <span class="cap">更新回数</span>
+              </div>
+            </div>
+
+            <h3>アクティビティ</h3>
+            <ul class="activity" id="activity"></ul>
+            <p class="hint" id="activity-empty">
+              起動してからの操作と状態の変化を表示します。ディスクには記録しません。
+            </p>
+          </section>
+
+          <section class="block" id="step-address" hidden>
+            <header class="block-head">
+              <span class="badge" aria-hidden="true">1</span>
+              <h2>アドレス</h2>
+            </header>
+            <div class="body">
+              <form id="create-form" hidden>
+                <label for="prefix">先頭の文字</label>
+                <p class="hint" id="prefix-hint">
+                  a〜z と 2〜7 が使えます。空欄なら即時に生成します。
+                </p>
+                <input
+                  id="prefix"
+                  class="mono"
+                  maxlength="16"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-describedby="prefix-hint estimate"
+                />
+                <p class="hint" id="estimate" aria-live="polite"></p>
+
+                <label for="pass">パスフレーズ</label>
+                <p class="hint" id="pass-hint">
+                  8 文字以上。鍵はこのパスフレーズで暗号化して保存します。
+                </p>
+                <input
+                  id="pass"
+                  type="password"
+                  autocomplete="new-password"
+                  aria-describedby="pass-hint"
+                />
+                <label for="pass-again">パスフレーズ（確認）</label>
+                <input id="pass-again" type="password" autocomplete="new-password" />
+
+                <p class="caution">パスフレーズを忘れると、このアドレスは二度と使えません。</p>
+                <div class="actions">
+                  <button class="btn primary" type="submit">アドレスを生成</button>
+                </div>
+
+                <details id="have-keys">
+                  <summary>すでに鍵を持っている場合</summary>
+                  <p class="hint">
+                    上の欄にパスフレーズを入力してから選んでください。復元では、バックアップを作ったときのパスフレーズを使います。
+                  </p>
+                  <div class="actions">
+                    <button class="btn" id="restore" type="button">バックアップから復元</button>
+                    <button class="btn" id="adopt" type="button">Tor の鍵を取り込む</button>
+                  </div>
+                </details>
+              </form>
+
+              <div id="searching" hidden>
+                <p>探索しています。<span class="mono" id="tries">0</span> 個を試しました。</p>
+                <div class="actions">
+                  <button class="btn" id="cancel" type="button">キャンセル</button>
+                </div>
+              </div>
+
+              <p class="result" id="address-done" hidden>
+                鍵は <span class="mono" id="home-path"></span>
+                に暗号化して保存されています。
+              </p>
+
+              <p class="error" id="address-error" role="alert"></p>
+            </div>
+          </section>
+
+          <section class="block" id="step-folder" hidden>
+            <header class="block-head">
+              <span class="badge" aria-hidden="true">2</span>
+              <h2>サイト</h2>
+            </header>
+            <div class="body">
+              <div class="seg" role="radiogroup" aria-label="公開の方法">
+                <label><input type="radio" name="mode" id="mode-static" />フォルダを公開</label>
+                <label
+                  ><input
+                    type="radio"
+                    name="mode"
+                    id="mode-proxy"
+                  />ローカルのアプリをプロキシ</label
+                >
+              </div>
+
+              <div id="proxy-body" hidden>
+                <label for="upstream">アプリのポート番号</label>
+                <input
+                  id="upstream"
+                  class="mono"
+                  placeholder="3000"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <ul class="caution">
+                  <li>
+                    アプリが自分で外部に送る通信（API、メール、Web フックなど）は Tor
+                    を通りません。相手にあなたの IP アドレスが伝わります。
+                  </li>
+                  <li>
+                    写真の位置情報の除去と署名は行いません。アプリの不具合もそのまま公開されます。
+                  </li>
+                  <li>
+                    開発用サーバー（npm run dev
+                    など）は公開に向きません。エラー画面にフォルダ名やユーザー名が出ます。
+                  </li>
+                </ul>
+                <div class="actions">
+                  <button class="btn primary" id="save-mode" type="button">保存する</button>
+                </div>
+              </div>
+
+              <div id="folder-body">
+                <p class="lead">
+                  フォルダを選ぶと、写真の位置情報などを取り除いたコピーを作成します。元のフォルダは変更しません。
+                </p>
+
+                <div class="actions">
+                  <button class="btn" id="pick" type="button">フォルダを選ぶ</button>
+                  <button class="btn" id="recheck" type="button" hidden>もう一度検査する</button>
+                </div>
+                <p class="mono path" id="picked"></p>
+
+                <details id="build-setup">
+                  <summary>ビルドが必要なサイト（npm など）</summary>
+                  <label for="build-cmd">ビルドコマンド</label>
+                  <p class="hint" id="build-hint">
+                    選んだフォルダの中で実行します。シェルを通さないので、&amp;&amp;
+                    やパイプは使えません。
+                  </p>
+                  <input
+                    id="build-cmd"
+                    class="mono"
+                    placeholder="npm run build"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    aria-describedby="build-hint"
+                  />
+                  <label for="out-dir">出力ディレクトリ</label>
+                  <input
+                    id="out-dir"
+                    class="mono"
+                    placeholder="dist"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                  />
+                  <div class="actions">
+                    <button class="btn" id="save-site" type="button">保存する</button>
+                  </div>
+                </details>
+
+                <p class="hint busy-note">
+                  処理しています。ビルドがあるときは数分かかることがあります。
+                </p>
+              </div>
+
+              <div id="report" hidden>
+                <p id="report-summary"></p>
+                <ul class="findings warn" id="warnings"></ul>
+                <details id="notes">
+                  <summary id="notes-summary"></summary>
+                  <ul class="findings" id="notes-list"></ul>
+                </details>
+                <label class="check" id="force-row" hidden>
+                  <input id="force" type="checkbox" />
+                  警告を確認しました。このまま取り込みます。
+                </label>
+                <div class="actions">
+                  <button class="btn primary" id="build" type="button">取り込む</button>
+                </div>
+              </div>
+
+              <p class="result" id="bundle-done" hidden></p>
+              <p class="note" id="folder-note" aria-live="polite"></p>
+              <p class="error" id="folder-error" role="alert"></p>
+            </div>
+          </section>
+
+          <section class="block" id="step-publish" hidden>
+            <header class="block-head">
+              <span class="badge" aria-hidden="true">3</span>
+              <h2>公開</h2>
+            </header>
+            <div class="body">
+              <p class="caution" id="tor-missing" hidden></p>
+
+              <div class="actions">
+                <button class="btn primary" id="start" type="button">公開する</button>
+                <button class="btn" id="stop" type="button" hidden>公開を止める</button>
+                <button class="btn primary" id="go-home" type="button" hidden>ホームへ</button>
+              </div>
+
+              <p class="hint" id="publish-note"></p>
+              <p class="error" id="publish-error" role="alert"></p>
+            </div>
+          </section>
+
+          <section class="access" id="view-access" hidden>
+            <h1 id="access-title"></h1>
+            <p class="lead" id="access-lead"></p>
+
+            <div class="pending" id="access-pending" hidden>
+              <p>
+                招待キーの変更は、公開し直すと反映されます。再接続のあいだ、サイトにはアクセスできません。
+              </p>
+              <button class="btn primary" id="republish" type="button">公開し直す</button>
+            </div>
+
+            <section id="access-invites">
+              <h3>招待キー</h3>
+              <p class="hint">
+                招待キーを持つ人だけが、このサイトに到達できます。キーのない人には、サイトの存在も分かりません。Tor
+                Browser でアドレスを開くと、キーの入力を求められます。
+              </p>
+              <div class="fresh" id="invite-fresh" hidden>
+                <p id="invite-fresh-title"></p>
+                <code class="key" id="invite-key"></code>
+                <div class="actions">
+                  <button class="btn primary" id="invite-copy" type="button">キーをコピー</button>
+                </div>
+                <p class="hint">
+                  表示されるのは今回だけです。保存していないので、紛失した場合は取り消して再発行します。公開の場ではなく、本人だけに届く経路で渡してください。
+                </p>
+              </div>
+              <ul class="invites" id="invites"></ul>
+              <form id="invite-form">
+                <label for="invite-name">招待先の名前</label>
+                <p class="hint" id="invite-hint">識別用のメモです。相手には送られません。</p>
+                <div class="row">
+                  <input
+                    id="invite-name"
+                    maxlength="32"
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-describedby="invite-hint"
+                  />
+                  <button class="btn" type="submit">招待キーを発行</button>
+                </div>
+              </form>
+              <p class="error" id="invites-error" role="alert"></p>
+            </section>
+
+            <section id="access-phrase">
+              <h3>閲覧パスワード</h3>
+              <p class="hint">
+                サイトを開くときに、ブラウザがパスワードの入力を求めます。ユーザー名は空欄でかまいません。設定と解除は、公開中でも即時に反映されます。
+              </p>
+              <p class="hint">
+                アドレスを知っている人は何度でも試行できます。短いものや推測しやすいものは避けてください。見せたくない相手が明確なら、招待キーのほうが確実です。
+              </p>
+              <p class="result" id="phrase-state"></p>
+              <form id="phrase-form">
+                <label for="phrase">閲覧パスワード（8 文字以上）</label>
+                <div class="row">
+                  <input id="phrase" maxlength="128" autocomplete="off" spellcheck="false" />
+                  <button class="btn" type="submit">設定する</button>
+                  <button class="btn" id="phrase-clear" type="button">解除する</button>
+                </div>
+              </form>
+              <p class="note" id="phrase-note" aria-live="polite"></p>
+              <p class="error" id="phrase-error" role="alert"></p>
+            </section>
+          </section>
+
+          <section class="log" id="view-log" hidden>
+            <div class="seg" role="radiogroup" aria-label="ログの種類">
+              <label><input type="radio" name="log" value="tor" checked />Tor</label>
+              <label><input type="radio" name="log" value="build" />ビルド</label>
+            </div>
+            <pre id="log-text" tabindex="0"></pre>
+            <div class="actions">
+              <button class="btn" id="log-copy" type="button">マスクしてコピー</button>
+              <p class="hint">IP アドレス、リレーの名前、ユーザー名をマスクしてコピーします。</p>
+            </div>
+          </section>
+
+          <section class="settings" id="view-settings" hidden>
+            <section id="adv-keys">
+              <h3>署名鍵</h3>
+              <p class="hint">公開してよい鍵です。ミラーが本物かを確かめたい人に伝えます。</p>
+              <code class="key" id="signer"></code>
+              <div class="actions">
+                <button class="btn" id="copy-signer" type="button">署名鍵をコピー</button>
+              </div>
+
+              <h3>バックアップ</h3>
+              <p class="hint">
+                2 つの鍵を 1
+                つのファイルに保存します。中の鍵は暗号化されたままで、復元にはパスフレーズが必要です。
+              </p>
+              <div class="actions">
+                <button class="btn" id="backup" type="button">バックアップを保存</button>
+              </div>
+              <p class="note" id="adv-keys-note" aria-live="polite"></p>
+              <p class="error" id="adv-keys-error" role="alert"></p>
+            </section>
+
+            <section id="adv-pass">
+              <h3>パスフレーズの変更</h3>
+              <label for="old-pass">現在のパスフレーズ</label>
+              <input id="old-pass" type="password" autocomplete="current-password" />
+              <label for="new-pass">新しいパスフレーズ</label>
+              <input id="new-pass" type="password" autocomplete="new-password" />
+              <label for="new-pass-again">新しいパスフレーズ（確認）</label>
+              <input id="new-pass-again" type="password" autocomplete="new-password" />
+              <div class="actions">
+                <button class="btn" id="rekey" type="button">パスフレーズを変更する</button>
+              </div>
+              <p class="note" id="adv-pass-note" aria-live="polite"></p>
+              <p class="error" id="adv-pass-error" role="alert"></p>
+            </section>
+
+            <section id="adv-duress">
+              <h3>キルスイッチ</h3>
+              <p class="hint">
+                パスフレーズを求められたところでこれを入力すると、鍵、取り込んだサイト、設定を消去し、公開も止めます。画面は「パスフレーズが違います」と表示してロック画面のままになり、次にアプリを開いたときに初期状態に戻ります。
+              </p>
+              <ul class="hint points">
+                <li>
+                  通常のパスフレーズと誤入力しないものにしてください。実行後は元に戻せません。
+                </li>
+                <li>設定の有無は、この画面にもディスクにも表示されません。</li>
+                <li>
+                  消えるのはこのパソコンの中だけです。別の場所に保存したバックアップと、元のサイトのフォルダは残ります。
+                </li>
+              </ul>
+              <label for="duress-pass">現在のパスフレーズ</label>
+              <input id="duress-pass" type="password" autocomplete="current-password" />
+              <label for="duress-word">キルスイッチのパスフレーズ（6 文字以上）</label>
+              <input id="duress-word" type="password" autocomplete="new-password" />
+              <label for="duress-again">キルスイッチのパスフレーズ（確認）</label>
+              <input id="duress-again" type="password" autocomplete="new-password" />
+              <div class="actions">
+                <button class="btn" id="set-duress" type="button">設定する</button>
+                <button class="btn" id="clear-duress" type="button">解除する</button>
+              </div>
+              <p class="note" id="adv-duress-note" aria-live="polite"></p>
+              <p class="error" id="adv-duress-error" role="alert"></p>
+            </section>
+
+            <section id="adv-tor">
+              <h3 id="tor-title">Tor のパス</h3>
+              <p class="hint" id="tor-hint">
+                選ばなければ、アプリに同梱の Tor を使い、なければ自動で探します。
+              </p>
+              <p class="mono wide" id="tor-path" aria-labelledby="tor-title"></p>
+              <div class="actions">
+                <button class="btn" id="pick-tor" type="button">ファイルを選ぶ</button>
+                <button class="btn" id="clear-tor" type="button">自動に戻す</button>
+              </div>
+              <p class="note" id="adv-tor-note" aria-live="polite"></p>
+              <p class="error" id="adv-tor-error" role="alert"></p>
+            </section>
+
+            <section>
+              <h3>データディレクトリ</h3>
+              <p class="hint">鍵、取り込んだサイト、Tor の状態はここにあります。</p>
+              <code class="key" id="settings-home"></code>
+            </section>
+
+            <section id="adv-danger">
+              <h3>鍵を平文でエクスポート</h3>
+              <p class="hint">
+                onion の鍵を Tor
+                標準の形式でエクスポートします。このファイルを入手した人は、あなたのアドレスになりすませます。
+              </p>
+              <label for="export-pass">パスフレーズ</label>
+              <input id="export-pass" type="password" autocomplete="current-password" />
+              <div class="actions">
+                <button class="btn danger" id="export-tor" type="button">平文でエクスポート</button>
+              </div>
+              <p class="note" id="adv-danger-note" aria-live="polite"></p>
+              <p class="error" id="adv-danger-error" role="alert"></p>
+            </section>
+
+            <section id="adv-reset">
+              <h3>初期化</h3>
+              <p class="hint">
+                このパソコンにある鍵、取り込んだサイト、設定をすべて消去して、公開も止めます。バックアップとそのパスフレーズがなければ、現在のアドレスは二度と使えません。
+              </p>
+              <label for="reset-word-2" id="reset-label-2"></label>
+              <input
+                id="reset-word-2"
+                class="mono"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <div class="actions">
+                <button class="btn danger" id="reset-2" type="button">初期化する</button>
+              </div>
+              <p class="error" id="adv-reset-error" role="alert"></p>
+            </section>
+          </section>
+        </div>
+
+        <footer class="bar" id="bar" hidden>
+          <p class="bar-text" id="bar-text"></p>
+          <button class="btn big" id="bar-update" type="button">更新</button>
+          <button class="btn primary big" id="bar-start" type="button">公開する</button>
+          <button class="btn big" id="bar-stop" type="button" hidden>公開を止める</button>
+        </footer>
+      </div>
+    </main>
+
+    <dialog id="qr-dialog" aria-labelledby="qr-title">
+      <h2 id="qr-title">スマートフォンで開く</h2>
+      <p class="hint">Tor Browser や Onion Browser のカメラで読み取ってください。</p>
+      <svg id="qr-svg" role="img" aria-label="アドレスの QR コード"></svg>
+      <button class="btn" id="qr-close" type="button">閉じる</button>
+    </dialog>
+
+    <p class="toast" id="toast" role="status" hidden></p>
+
+    <script src="app.js"></script>
+    <script src="site.js"></script>
+    <script src="home.js"></script>
+    <script src="access.js"></script>
+    <script src="settings.js"></script>
+    <script src="boot.js"></script>
+  </body>
+</html>

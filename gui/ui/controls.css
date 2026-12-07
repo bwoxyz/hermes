@@ -1,0 +1,354 @@
+/* Form controls, messages and dialogs, shared by every view. */
+
+label {
+  display: block;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input:not([type='checkbox'], [type='radio']) {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: 34px;
+  margin-top: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+input.mono {
+  font: 400 13px var(--mono);
+}
+
+input.wide {
+  max-width: none;
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+input:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--core) 60%, transparent);
+  outline-offset: 1px;
+}
+
+.btn {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: 500 13px var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+.btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.btn.primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.btn.danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+}
+
+.btn.small {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+/* the one action a view is about: larger, and round like the tabs */
+.btn.big {
+  height: 40px;
+  min-width: 96px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.btn.primary.big {
+  min-width: 148px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.path {
+  margin-top: 8px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.path:empty {
+  display: none;
+}
+
+.caution {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--warn-line);
+  border-radius: 6px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.points {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+ul.caution {
+  padding-left: 28px;
+}
+
+ul.caution li + li {
+  margin-top: 4px;
+}
+
+.result {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.result .mono {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin-top: 12px;
+  color: var(--danger);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error:empty,
+.note:empty {
+  display: none;
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--sprout);
+  font-size: 13px;
+}
+
+#estimate {
+  margin-top: 6px;
+  min-height: 1.55em;
+}
+
+#searching .mono {
+  font-weight: 500;
+}
+
+details {
+  margin-top: 18px;
+}
+
+summary {
+  width: fit-content;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+summary:hover {
+  color: var(--text);
+}
+
+details .hint {
+  margin-top: 8px;
+}
+
+label + .hint {
+  margin-top: 2px;
+}
+
+.busy-note {
+  display: none;
+  margin-top: 12px;
+}
+
+.busy .busy-note {
+  display: block;
+}
+
+#report {
+  margin-top: 18px;
+}
+
+.findings {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.findings li {
+  position: relative;
+  padding: 8px 0 8px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.findings li::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  background: var(--line-strong);
+}
+
+.findings.warn li::before {
+  background: var(--warn);
+}
+
+.findings span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.findings .where {
+  font: 500 12px/1.6 var(--mono);
+}
+
+.findings .detail {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.check {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 400;
+}
+
+#bundle-done,
+#publish-note {
+  margin-top: 12px;
+}
+
+#publish-note:empty {
+  display: none;
+}
+
+dialog {
+  padding: 22px 26px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+}
+
+dialog::backdrop {
+  background: rgb(20 12 22 / 0.5);
+}
+
+dialog .hint {
+  margin-top: 4px;
+}
+
+/* dark on light whatever the theme: scanners expect it */
+#qr-svg {
+  display: block;
+  width: 240px;
+  margin: 16px auto;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+#qr-svg path {
+  fill: #1d1521;
+}
+
+h3 {
+  margin: 20px 0 6px;
+  font: 600 14px/1.5 var(--sans);
+}
+
+.key {
+  display: block;
+  margin-top: 8px;
+  font: 400 12px/1.7 var(--mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+pre {
+  max-height: 200px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font: 400 11.5px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .app {
+    display: block;
+    height: auto;
+  }
+
+  .rail {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pane {
+    padding: 4px 20px 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .ring,
+  .sprout {
+    transition: none;
+    animation: none;
+  }
+}

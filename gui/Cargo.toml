@@ -1,0 +1,27 @@
+[package]
+name = "hermes-gui"
+version = "1.0.0"
+edition = "2024"
+description = "Desktop app for Hermes"
+
+[dependencies]
+blake3 = "1.8.9"
+ed25519-dalek = "2.2.0"
+hermes = { path = ".." }
+qrcode = { version = "0.15.0", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+tauri = { version = "2.13.0", features = [] }
+tauri-plugin-dialog = "2.9.0"
+tokio = { version = "1.54.1", features = ["sync", "time"] }
+zeroize = "1.9.2"
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[features]
+# without this a plain `cargo build` would look for a dev server instead of ui/
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[lints.rust]
+unsafe_code = "deny"
